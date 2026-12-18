@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2b">
+  <title>Marjorie | Environment Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div><strong>MARJORIE</strong><small>ENVIRONMENT MONITOR</small></div>
+      </div>
+      <nav class="nav">
+        <button class="nav-link active" data-section="dashboard">◫ <span>Dashboard</span></button>
+        <button class="nav-link" data-section="sensors">⌁ <span>Sensors</span></button>
+        <button class="nav-link" data-section="led">◉ <span>LED Control</span></button>
+        <button class="nav-link" data-section="history">▤ <span>History</span></button>
+        <button class="nav-link" data-section="settings">⚙ <span>Alert Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionText">Connecting...</span></div>
+        <small>Activity 8 · ESP32</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">ACTIVITY 8 / MONITORING</p><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-meta"><span class="live-pill"><i></i> LIVE SYSTEM</span><span id="currentDate" class="date-label">—</span></div>
+      </header>
+
+      <section id="dashboard" class="page-section active">
+        <div class="welcome-row">
+          <div><h2>Environment overview</h2><p>Real-time sensor readings and device status.</p></div>
+          <span class="updated-label">Last update: <b id="lastUpdated">Waiting for data</b></span>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>Temperature</span><span class="metric-icon">°C</span></div><div class="metric-value"><span id="temperatureValue">--</span><small>°C</small></div><div class="metric-foot"><span id="temperatureCondition" class="status-chip neutral">No data</span><span class="muted">DHT11 sensor</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Humidity</span><span class="metric-icon">％</span></div><div class="metric-value"><span id="humidityValue">--</span><small>%</small></div><div class="metric-foot"><span id="humidityCondition" class="status-chip neutral">No data</span><span class="muted">DHT11 sensor</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Motion status</span><span class="metric-icon">⌁</span></div><div class="metric-value text-value" id="motionValue">UNKNOWN</div><div class="metric-foot"><span id="motionCondition" class="status-chip neutral">Waiting</span><span class="muted">PIR sensor</span></div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Sensor trends</h3><p>Latest recorded temperature and humidity</p></div><span class="panel-tag">REAL TIME</span></div><div class="chart-wrap"><canvas id="overviewChart"></canvas></div></article>
+          <article class="panel status-panel"><div class="panel-heading"><div><h3>Device status</h3><p>Current output state</p></div></div>
+            <div class="device-row"><div class="device-symbol">L1</div><div class="device-info"><b>LED 1</b><small>GPIO 25</small></div><span id="dashLed1" class="state-pill off">OFF</span></div>
+            <div class="device-row"><div class="device-symbol">L2</div><div class="device-info"><b>LED 2</b><small>GPIO 26</small></div><span id="dashLed2" class="state-pill off">OFF</span></div>
+            <div class="device-row"><div class="device-symbol">PIR</div><div class="device-info"><b>Motion sensor</b><small>GPIO 27</small></div><span id="dashPir" class="state-pill off">CLEAR</span></div>
+            <div class="status-note">Motion detection automatically activates both LEDs. Manual LED settings remain available below.</div>
+          </article>
+        </div>
+        <article class="panel recent-panel"><div class="panel-heading"><div><h3>Recent readings</h3><p>Most recent records from Firebase</p></div><button class="text-button" data-go="history">View history →</button></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Temperature</th><th>Humidity</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="empty">Waiting for sensor records...</td></tr></tbody></table></div></article>
+      </section>
+
+      <section id="sensors" class="page-section">
+        <div class="section-intro"><h2>Sensor monitoring</h2><p>Live readings from the DHT11 and PIR sensors.</p></div>
+        <div class="metric-grid compact">
+          <article class="metric-card"><div class="metric-top"><span>Temperature</span><span class="metric-icon">°C</span></div><div class="metric-value"><span id="sensorTemperature">--</span><small>°C</small></div><p class="muted">DHT11 · GPIO 4</p></article>
+          <article class="metric-card"><div class="metric-top"><span>Relative humidity</span><span class="metric-icon">％</span></div><div class="metric-value"><span id="sensorHumidity">--</span><small>%</small></div><p class="muted">DHT11 · GPIO 4</p></article>
+          <article class="metric-card"><div class="metric-top"><span>Motion detection</span><span class="metric-icon">⌁</span></div><div class="metric-value text-value" id="sensorMotion">UNKNOWN</div><p class="muted">PIR · GPIO 27</p></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h3>Sensor readings</h3><p>Temperature and humidity over time</p></div></div><div class="chart-wrap large"><canvas id="sensorChart"></canvas></div></article>
+      </section>
+
+      <section id="led" class="page-section">
+        <div class="section-intro"><h2>LED control</h2><p>Send manual ON/OFF commands through Firebase.</p></div>
+        <div class="led-grid">
+          <article class="panel led-card"><div class="led-visual" id="ledVisual1">L1</div><h3>LED 1</h3><p>Output pin · GPIO 25</p><div class="led-state">Actual state: <b id="ledActual1">OFF</b></div><div class="button-row"><button class="control-btn on" data-led="1" data-state="on">TURN ON</button><button class="control-btn off" data-led="1" data-state="off">TURN OFF</button></div></article>
+          <article class="panel led-card"><div class="led-visual" id="ledVisual2">L2</div><h3>LED 2</h3><p>Output pin · GPIO 26</p><div class="led-state">Actual state: <b id="ledActual2">OFF</b></div><div class="button-row"><button class="control-btn on" data-led="2" data-state="on">TURN ON</button><button class="control-btn off" data-led="2" data-state="off">TURN OFF</button></div></article>
+        </div>
+        <div class="notice"><b>Automatic motion response</b><span>When the PIR sensor detects motion, both LEDs turn ON automatically. The actual state may therefore remain ON even when the manual command is OFF.</span></div>
+      </section>
+
+      <section id="history" class="page-section">
+        <div class="section-intro"><h2>Sensor history</h2><p>Browse saved sensor readings by date.</p></div>
+        <article class="panel"><div class="filter-row"><label for="historyDate">Select date</label><input id="historyDate" type="date"><button id="loadHistory" class="primary-btn">Load records</button><button id="showAllHistory" class="secondary-btn">Show latest</button></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Temperature</th><th>Humidity</th></tr></thead><tbody id="historyRows"><tr><td colspan="4" class="empty">Loading records...</td></tr></tbody></table></div><div id="historyCount" class="table-footer">—</div></article>
+      </section>
+
+      <section id="settings" class="page-section">
+        <div class="section-intro"><h2>Alert settings</h2><p>Configure sensor thresholds and email notification preferences.</p></div>
+        <article class="panel settings-panel">
+          <div class="panel-heading"><div><h3>Temperature thresholds</h3><p>Email alert when the reading is outside this range.</p></div></div>
+          <div class="form-grid"><label>Minimum temperature (°C)<input id="temperatureLow" type="number" step="0.1" value="18"></label><label>Maximum temperature (°C)<input id="temperatureHigh" type="number" step="0.1" value="35"></label></div>
+          <div class="divider"></div>
+          <div class="panel-heading"><div><h3>Humidity thresholds</h3><p>Email alert when the reading is outside this range.</p></div></div>
+          <div class="form-grid"><label>Minimum humidity (%)<input id="humidityLow" type="number" step="0.1" value="30"></label><label>Maximum humidity (%)<input id="humidityHigh" type="number" step="0.1" value="80"></label></div>
+          <div class="divider"></div>
+          <div class="panel-heading"><div><h3>Email notifications</h3><p>The ESP32 sends email using its configured Gmail SMTP sender.</p></div></div>
+          <label class="full-label">Recipient email address<input id="recipientEmail" type="email" placeholder="example@email.com"></label>
+          <label class="toggle-row"><span><b>Sensor threshold alerts</b><small>Notify when temperature or humidity is outside the set range.</small></span><input id="emailEnabled" type="checkbox" checked></label>
+          <label class="toggle-row"><span><b>Motion alerts</b><small>Notify when the PIR sensor detects a new motion event.</small></span><input id="motionEmailEnabled" type="checkbox" checked></label>
+          <div class="settings-actions"><button id="saveSettings" class="primary-btn">Save settings</button><button id="resetSettings" class="secondary-btn">Reset defaults</button><span id="settingsMessage" role="status"></span></div>
+        </article>
+      </section>
+      <footer class="footer">MARJORIE ENVIRONMENT MONITOR <span>·</span> ACTIVITY 8</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
