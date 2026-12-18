@@ -1,0 +1,12 @@
+
+#pragma once
+
+#define API_KEY "AIzaSyCN5MFTQ5fsVjnLY79kNe3YkDRPrbIoH5Y"
+
+#define USER_EMAIL "marjorienabat7@gmail.com"
+
+#define USER_PASSWORD "Marjorienabat123***"
+
+#define GMAIL_SENDER_EMAIL "marjorienabat7@gmail.com"
+
+#define GMAIL_APP_PASSWORD "olprgsbpeeieemew"
