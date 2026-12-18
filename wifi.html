@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marjorie Wi-Fi Setup</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0b1420;
+        color: #edf6ff;
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+      .card {
+        width: min(420px, 100%);
+        background: #142438;
+        border: 1px solid #38bdf844;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 20px 60px #0005;
+      }
+      .mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(140deg, #38bdf8, #2563eb);
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #8fa9c2;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 22px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        margin: 14px 0 7px;
+        color: #c9def1;
+      }
+      input {
+        width: 100%;
+        padding: 13px;
+        border-radius: 9px;
+        border: 1px solid #29425c;
+        background: #0d1b2a;
+        color: white;
+        font-size: 14px;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 9px;
+        padding: 14px;
+        background: linear-gradient(120deg, #2563eb, #0284c7);
+        color: white;
+        font-weight: bold;
+        margin-top: 22px;
+        cursor: pointer;
+      }
+      .hint {
+        font-size: 11px;
+        color: #8fa9c2;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mark">M</div>
+      <h1>Marjorie Wi-Fi Setup</h1>
+      <p>
+        Connect your ESP32 to your home Wi-Fi network. After saving, the board
+        will restart and connect automatically.
+      </p>
+      <form action="/save" method="POST">
+        <label for="ssid">Wi-Fi network name (SSID)</label
+        ><input
+          id="ssid"
+          name="ssid"
+          type="text"
+          required
+          autocomplete="off"
+        /><label for="pass">Wi-Fi password</label
+        ><input
+          id="pass"
+          name="pass"
+          type="password"
+          autocomplete="off"
+        /><button type="submit">SAVE & CONNECT</button>
+      </form>
+      <div class="hint">
+        Connect to the “Marjorie ESP” network first, then open 192.168.4.1.
+      </div>
+    </main>
+  </body>
+</html>
